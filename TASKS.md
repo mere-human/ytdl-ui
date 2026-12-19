@@ -31,7 +31,7 @@ Core backend and UI responsiveness. Unblocks everything else.
   - [✓] Add `requirements.txt` with yt-dlp dependency
 - [✓] **Non-blocking UI**
   - [✓] Run check and download off the main thread (`threading` or `Popen` + polling)
-  - [✓] Update UI only via `root.after(...)` from worker threads
+  - [✓] Update UI only on the main thread (workers queue callbacks with `_post`)
   - [✓] Keep window responsive during long operations
   - [✓] Stream live status output during download (`Popen` line-by-line)
   - [✓] Update UI with the status output live
@@ -87,9 +87,9 @@ Make format lists and progress readable.
   - [ ] Allow selecting and copying text (e.g. Ctrl+C, standard context menu)
 - [✓] **Wrap text**
   - [✓] Enable word wrap for long lines in the info area
-- [ ] **Live status while downloading**
-  - [ ] Stream or poll yt-dlp output during download
-  - [ ] Show progress/status updates in the info panel
+- [✓] **Live status while downloading**
+  - [✓] Stream or poll yt-dlp output during download
+  - [✓] Show progress/status updates in the info panel
 - [ ] **Error styling**
   - [ ] Visually distinguish errors from normal output (e.g. color or tag)
 
@@ -153,9 +153,12 @@ Cross-platform release and test coverage (per [Agent guide](AGENTS.md)).
   - [✓] Refactor so `main.py` can be imported without launching Tk (guard `Tk()`/`mainloop()` under `if __name__ == "__main__":` or a `main()` function) so logic is unit-testable
   - [✓] Set up pytest under `tests/` (`pytest.ini`, `requirements-dev.txt`)
   - [~] Unit tests: format parsing, format-id extraction, rate-limit detection (`tests/test_formats.py`)
-    - [ ] Still to cover: state transitions, URL validation, arg building
+    - [✓] URL validation and arg building
+    - [ ] State transitions on check failure and download completion
   - [ ] Mock subprocess for downloader success/failure/partial output
-  - [ ] Integration or smoke tests for UI/threading where practical
+  - [~] Integration or smoke tests for UI/threading where practical
+    (UI smoke tests exist in `tests/test_ui.py`; the worker threads and
+    UI queue aren't covered)
 - [~] **PyInstaller distribution**
   - [✓] Build a Windows directory distribution with the app and standalone
     runtimes
@@ -167,6 +170,9 @@ Cross-platform release and test coverage (per [Agent guide](AGENTS.md)).
   - [~] macOS directory build (`pyinstaller/build_mac.sh`, shared spec)
     - [✓] Produce `ytdl-ui.app` (tools resolve inside the bundle)
     - [ ] Code signing / notarization
+    - [ ] Universal (`universal2`) binary; the release is Intel-only for now
+      and relies on Rosetta 2 on Apple Silicon
+  - [ ] Build with GitHub Actions
   - [ ] Verify the build on Linux
   - [~] Add an in-app yt-dlp updater that checks releases, downloads and verifies
     the executable, replaces it safely, and reports whether a restart is needed

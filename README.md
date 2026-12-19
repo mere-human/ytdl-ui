@@ -3,17 +3,30 @@
 A small desktop GUI for the [yt-dlp](https://github.com/yt-dlp/yt-dlp) video downloader.
 Paste a URL, check what's available, pick a format and download.
 
-- [Windows app (prebuilt)](#windows-app-prebuilt)
+- [Prebuilt apps](#prebuilt-apps) (Windows and macOS)
 - [Usage](#usage)
 - [Troubleshooting](#troubleshooting)
 - [Development](#development)
 - Roadmap: **[TASKS.md](TASKS.md)** · Contributor and agent notes: **[AGENTS.md](AGENTS.md)**
 
-## Windows app (prebuilt)
+## Prebuilt apps
 
-The release is a zip (`ytdl-ui.zip`) containing a `ytdl-ui` folder.
-It bundles the app together with yt-dlp and Deno,
+Download the zip for your system from the
+[latest release](https://github.com/mere-human/ytdl-ui/releases/latest).
+Both apps bundle yt-dlp and Deno,
 so you don't need to install Python, yt-dlp or Deno.
+
+| System  | Download          | Contains          |
+|---------|-------------------|-------------------|
+| Windows | `ytdl-ui-win.zip` | a `ytdl-ui` folder |
+| macOS   | `ytdl-ui-mac.zip` | `ytdl-ui.app`      |
+
+An internet connection is required to check and download videos.
+**FFmpeg is not included.**
+It's needed to merge separate video and audio streams
+and to convert to MP3/M4A/Opus or MP4/MKV.
+
+### Windows
 
 1. Extract the whole zip somewhere you can write to,
    for example `C:\Users\<you>\Apps\ytdl-ui`.
@@ -26,48 +39,66 @@ so you don't need to install Python, yt-dlp or Deno.
 3. If Windows SmartScreen warns about an unrecognized app,
    choose **More info → Run anyway** (the exe is not code-signed).
 
-Notes:
+To use FFmpeg, install it from [ffmpeg.org](https://ffmpeg.org/download.html)
+and add it to `PATH`.
 
-- An internet connection is required to check and download videos.
-- **FFmpeg is not included.**
-  It's needed to merge separate video and audio streams
-  and to convert to MP3/M4A/Opus or MP4/MKV.
-  Install [FFmpeg](https://ffmpeg.org/download.html) and add it to `PATH`
-  to use those formats.
-- **Updating yt-dlp.**
-  When YouTube changes, an old yt-dlp may stop working.
-  On startup the app checks for a newer stable yt-dlp
-  and says so in the status bar.
-  Choose **Help > Update yt-dlp...** to install it:
-  the app downloads the official build from the
-  [yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases),
-  checks it against the release's SHA-256 checksums,
-  makes sure it runs, and then swaps it in.
-  No restart is needed.
-  By default the update goes to a per-user folder
-  (`%LOCALAPPDATA%\ytdl-ui\yt-dlp-runtime\`)
-  and is used instead of the bundled copy,
-  so it works even if the app folder is read-only.
-  Uncheck **Help > Install yt-dlp updates per user**
-  to replace `yt-dlp.exe` in the app folder instead.
-  You can still replace `yt-dlp.exe` by hand while the app is closed.
-  A newer ytdl-ui release also ships a newer yt-dlp;
-  an older per-user copy is then removed automatically.
-  The status bar shows the yt-dlp version in use.
-- **Uninstalling.** Delete the app folder.
-  Settings and any updated yt-dlp are stored in `%LOCALAPPDATA%\ytdl-ui\`
-  and logs in `%TEMP%\ytdl-ui\`; delete those too if you like.
+To uninstall, delete the app folder.
+Settings and any updated yt-dlp are stored in `%LOCALAPPDATA%\ytdl-ui\`
+and logs in `%TEMP%\ytdl-ui\`; delete those too if you like.
 
-If `import tk` fails on Mac with "ModuleNotFoundError: No module named '_tkinter'", install Tkinter:
+### macOS
+
+The app is built for Intel (x86_64).
+On Apple Silicon Macs it runs through Rosetta 2,
+which macOS offers to install if needed.
+
+1. Extract the zip and move `ytdl-ui.app` to **Applications**.
+2. The app is not signed or notarized, so macOS may block it.
+   Clear the quarantine flag in Terminal:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/ytdl-ui.app
+   ```
+
+To use FFmpeg, install it, for example with `brew install ffmpeg`.
+An app started from Finder doesn't see Homebrew's `PATH`,
+so start ytdl-ui from Terminal when you need FFmpeg:
+
 ```bash
-brew install python-tk
+/Applications/ytdl-ui.app/Contents/MacOS/ytdl-ui
 ```
 
+To uninstall, delete `ytdl-ui.app`.
+Settings and any updated yt-dlp are stored in
+`~/Library/Application Support/ytdl-ui/`
+and logs in `$TMPDIR/ytdl-ui/`; delete those too if you like.
+
+### Updating yt-dlp
+
+When YouTube changes, an old yt-dlp may stop working.
+On startup the app checks for a newer stable yt-dlp
+and says so in the status bar.
+Choose **Help > Update yt-dlp...** to install it:
+the app downloads the official build from the
+[yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases),
+checks it against the release's SHA-256 checksums,
+makes sure it runs, and then swaps it in.
+No restart is needed.
+
+By default the update goes to a per-user folder
+(`yt-dlp-runtime` in the settings folder listed above)
+and is used instead of the bundled copy,
+so it works even if the app itself is read-only.
+Uncheck **Help > Install yt-dlp updates per user**
+to replace the bundled copy instead.
+A newer ytdl-ui release also ships a newer yt-dlp;
+an older per-user copy is then removed automatically.
+The status bar shows the yt-dlp version in use.
 
 ## Usage
 
 1. Start the app
-   (`ytdl-ui.exe`, or `python main.py` when [running from source](#running-from-source)).
+   (the prebuilt app, or `python main.py` when [running from source](#running-from-source)).
 2. Paste a video URL, for example
    `https://www.youtube.com/watch?v=dQw4w9WgXcQ`.
 3. Press **check**.
@@ -105,7 +136,7 @@ and turns the button back into **check** for the new URL.
 The status bar at the bottom shows the app version (CalVer, `YYYY.MM.DD`)
 and the yt-dlp version in use.
 In the prebuilt apps it also tells you when a newer yt-dlp is available
-(see [Updating yt-dlp](#windows-app-prebuilt)).
+(see [Updating yt-dlp](#updating-yt-dlp)).
 
 ### Browser cookies
 
@@ -149,7 +180,7 @@ If it still happens:
 ### Logs
 
 Each run writes a log to `ytdl-ui-<pid>.log` in the system temp folder
-(`%TEMP%\ytdl-ui\` on Windows).
+(`%TEMP%\ytdl-ui\` on Windows, `$TMPDIR/ytdl-ui/` on macOS).
 It's useful to attach when reporting a problem.
 
 ## Development
@@ -184,6 +215,13 @@ python main.py
 
 If `pip` is missing in the venv (`No module named pip`),
 run `python -m ensurepip --upgrade` first.
+
+If `import tkinter` fails on macOS with
+`ModuleNotFoundError: No module named '_tkinter'`, install Tkinter:
+
+```bash
+brew install python-tk
+```
 
 `requirements.txt` installs yt-dlp, Deno,
 and [Pillow](https://pypi.org/project/Pillow/) for JPEG/WebP thumbnails
@@ -244,7 +282,7 @@ The whole `dist/ytdl-ui/` folder is the deliverable; never ship `ytdl-ui.exe` al
 The build doesn't create the zip; make it yourself, for example:
 
 ```powershell
-Compress-Archive -Path dist\ytdl-ui -DestinationPath dist\ytdl-ui.zip -Force
+Compress-Archive -Path dist\ytdl-ui -DestinationPath dist\ytdl-ui-win.zip -Force
 ```
 
 ### Building for macOS (PyInstaller)

@@ -6,6 +6,7 @@ import json
 import os
 import stat
 import subprocess
+import tempfile
 import zipfile
 
 import pytest
@@ -14,6 +15,19 @@ import core
 import updater
 
 PREFIX = updater.DOWNLOAD_PREFIX + "2026.11.10/"
+
+
+def _can_symlink():
+    """Windows needs Developer Mode or admin rights to create symlinks."""
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.symlink("target", os.path.join(tmp, "link"))
+        except OSError:
+            return False
+    return True
+
+
+needs_symlinks = pytest.mark.skipif(not _can_symlink(), reason="cannot create symlinks")
 
 
 def _release_json(version="2026.11.10", names=("yt-dlp.exe", "yt-dlp_macos.zip")):
@@ -144,6 +158,7 @@ class TestInstallTarget:
         assert updater.install_target("user", "darwin") == os.path.realpath(
             core.user_runtime_dir())
 
+    @needs_symlinks
     def test_resolves_symlinked_bundle_folder(self, dirs, tmp_path):
         _tmp, bundled = dirs
         real = tmp_path / "Resources" / "yt-dlp-runtime"
@@ -153,6 +168,7 @@ class TestInstallTarget:
 
 
 class TestExtractZip:
+    @needs_symlinks
     def test_keeps_exec_bit_and_symlinks(self, tmp_path):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as archive:

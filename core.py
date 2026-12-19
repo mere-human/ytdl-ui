@@ -17,7 +17,7 @@ import urllib.request
 
 # CalVer (YYYY.MM.DD, plus .N for a further release on the same day).
 # Single source of truth: bump this when tagging a release (tag: vYYYY.MM.DD).
-APP_VERSION = "2026.10.31"
+APP_VERSION = "2026.12.19"
 
 log = logging.getLogger("ytdl-ui")
 log.addHandler(logging.NullHandler())
